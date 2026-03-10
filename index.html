@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المحيبس - اللعبة التراثية العراقية</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold        : #c9a84c;
+    --gold-light  : #f0d080;
+    --gold-dark   : #8a6a1a;
+    --wood        : #3d1f0a;
+    --wood-mid    : #6b3a1f;
+    --wood-light  : #a0622a;
+    --cream       : #f5e6c8;
+    --deep        : #0d0600;
+    --glass-bg    : rgba(255,255,255,0.05);
+    --glass-border: rgba(201,168,76,0.3);
+    --glow        : rgba(201,168,76,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--deep);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(76,143,201,0.06) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L55 18 L55 42 L30 55 L5 42 L5 18 Z' fill='none' stroke='rgba(201,168,76,0.04)' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: auto, auto, 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    padding: 30px 20px 20px;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 60%;
+    margin: 10px auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .logo-ring {
+    width: 90px; height: 90px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--wood-mid), var(--wood));
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    animation: pulse-ring 3s ease-in-out infinite;
+    box-shadow: 0 0 30px var(--glow), inset 0 0 20px rgba(0,0,0,0.5);
+  }
+  @keyframes pulse-ring {
+    0%,100% { box-shadow: 0 0 20px var(--glow), inset 0 0 20px rgba(0,0,0,0.5); }
+    50%     { box-shadow: 0 0 50px var(--glow), 0 0 80px rgba(201,168,76,0.2), inset 0 0 20px rgba(0,0,0,0.5); }
+  }
+  .header h1 {
+    font-family: 'Amiri', serif;
+    font-size: clamp(28px, 6vw, 52px);
+    color: var(--gold-light);
+    text-shadow: 0 0 30px var(--glow);
+    letter-spacing: 3px;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(245,230,200,0.5);
+    margin-top: 4px;
+    letter-spacing: 2px;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; padding: 20px; max-width: 900px; margin: 0 auto; }
+  .screen.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:translateY(0) } }
+
+  /* ===== GLASS ===== */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 28px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px; font-weight: 700;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--deep);
+    box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.6); }
+  .btn-glass {
+    background: var(--glass-bg);
+    color: var(--cream);
+    border: 1px solid var(--glass-border);
+  }
+  .btn-glass:hover { background: rgba(255,255,255,0.1); }
+  .btn-team1 { background: linear-gradient(135deg, #c9a84c, #8a6a1a); color: var(--deep); }
+  .btn-team2 { background: linear-gradient(135deg, #4c8fc9, #1a4a8a); color: #fff; }
+  .btn-sm    { padding: 8px 16px; font-size: 13px; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+  .btn-full  { width: 100%; }
+
+  /* ===== INPUT ===== */
+  .input-group { position: relative; margin-bottom: 14px; }
+  .input-group input {
+    width: 100%;
+    padding: 13px 18px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--cream);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    text-align: center;
+  }
+  .input-group input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+  .input-group input::placeholder { color: rgba(245,230,200,0.3); }
+  .input-label {
+    font-size: 12px;
+    color: rgba(245,230,200,0.5);
+    margin-bottom: 6px;
+    display: block;
+    text-align: right;
+  }
+
+  /* ===== LOGIN SCREEN ===== */
+  #loginScreen { max-width: 440px; }
+  .login-card { text-align: center; }
+  .login-card h2 {
+    font-family: 'Amiri', serif;
+    font-size: 24px; color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+  .login-card > p { color: rgba(245,230,200,0.6); font-size: 13px; margin-bottom: 20px; }
+
+  .mode-select { display: flex; gap: 12px; margin-bottom: 20px; }
+  .mode-btn {
+    flex: 1; padding: 13px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: rgba(255,255,255,0.05);
+    color: var(--cream);
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    transition: all 0.3s; text-align: center;
+  }
+  .mode-btn.active {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.15);
+    color: var(--gold-light);
+  }
+
+  /* رمز الغرفة */
+  .room-join-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+  }
+  .room-join-section p {
+    font-size: 12px;
+    color: rgba(245,230,200,0.4);
+    margin-bottom: 8px;
+  }
+  .room-join-row { display: flex; gap: 8px; }
+  .room-join-row input {
+    flex: 1; padding: 10px 14px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px; color: var(--cream);
+    font-family: 'Tajawal', sans-serif; font-size: 14px;
+    outline: none; text-align: center; letter-spacing: 3px; font-weight: 700;
+    transition: border-color 0.3s;
+  }
+  .room-join-row input:focus { border-color: var(--gold); }
+  .room-join-row input::placeholder { letter-spacing: 1px; font-weight: 400; }
+
+  /* ===== LOBBY SCREEN ===== */
+  .teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media(max-width:600px) { .teams-grid { grid-template-columns: 1fr; } }
+
+  .team-panel {
+    border-radius: 14px; padding: 18px;
+    border: 1px solid; position: relative; overflow: hidden;
+  }
+  .team-panel::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .team-muhaibes { border-color: rgba(201,168,76,0.4); background: rgba(201,168,76,0.05); }
+  .team-muhaibes::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .team-bat { border-color: rgba(76,143,201,0.4); background: rgba(76,143,201,0.05); }
+  .team-bat::before { background: linear-gradient(90deg, transparent, #4c8fc9, transparent); }
+
+  .team-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .team-icon   { font-size: 28px; }
+  .team-name   { font-family: 'Amiri', serif; font-size: 20px; }
+  .team-muhaibes .team-name { color: var(--gold-light); }
+  .team-bat .team-name      { color: #7ab8f0; }
+  .team-count { margin-right: auto; font-size: 12px; color: rgba(245,230,200,0.5); }
+
+  .players-list { list-style: none; min-height: 60px; }
+  .player-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; margin-bottom: 5px;
+    border-radius: 8px; background: rgba(255,255,255,0.05);
+    font-size: 14px; animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateX(10px) } to { opacity:1; transform:translateX(0) } }
+  .player-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .team-muhaibes .player-avatar { background: rgba(201,168,76,0.3); color: var(--gold-light); }
+  .team-bat      .player-avatar { background: rgba(76,143,201,0.3); color: #7ab8f0; }
+  .player-you { font-size: 10px; color: rgba(245,230,200,0.4); }
+
+  /* رمز الغرفة في الصالة */
+  .room-code-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 10px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    font-size: 13px; color: var(--gold-light);
+    font-weight: 700; letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .lobby-status {
+    text-align: center; padding: 16px;
+    border-radius: 12px; margin-bottom: 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+  }
+  .status-bar { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+  .status-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    transition: all 0.3s;
+  }
+  .status-dot.filled-gold { background: var(--gold); box-shadow: 0 0 8px var(--glow); }
+  .status-dot.filled-blue { background: #4c8fc9; box-shadow: 0 0 8px rgba(76,143,201,0.5); }
+  .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    transition: width 0.5s ease;
+  }
+
+  /* ===== GAME SCREEN ===== */
+  .scoreboard {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 10px; align-items: center; margin-bottom: 20px;
+  }
+  .score-team {
+    text-align: center; padding: 16px;
+    border-radius: 14px; border: 1px solid;
+    position: relative; overflow: hidden;
+  }
+  .score-team.active-team { animation: active-glow 2s ease-in-out infinite; }
+  @keyframes active-glow {
+    0%,100% { box-shadow: none }
+    50%     { box-shadow: 0 0 30px currentColor }
+  }
+  .score-muhaibes { border-color: rgba(201,168,76,0.4); background: rgba(201,168,76,0.08); color: var(--gold); }
+  .score-bat      { border-color: rgba(76,143,201,0.4); background: rgba(76,143,201,0.08); color: #4c8fc9; }
+  .score-name     { font-family: 'Amiri', serif; font-size: 16px; margin-bottom: 6px; }
+  .score-points   { font-size: 42px; font-weight: 900; line-height: 1; }
+  .score-sub      { font-size: 11px; opacity: 0.6; margin-top: 4px; }
+  .score-divider  { text-align: center; }
+  .score-divider span { font-family: 'Amiri', serif; font-size: 24px; color: var(--gold); opacity: 0.5; }
+  .score-pips { display: flex; gap: 5px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+  .pip {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1px solid currentColor; transition: all 0.4s;
+  }
+  .pip.filled { background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+  .round-info {
+    text-align: center; padding: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px; margin-bottom: 16px;
+    font-size: 13px; color: rgba(245,230,200,0.6);
+  }
+  .round-info strong { color: var(--gold-light); }
+
+  .field-label {
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(245,230,200,0.4); margin-bottom: 10px; text-align: center;
+  }
+  .players-field {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; min-height: 70px; padding: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px dashed rgba(201,168,76,0.15);
+    border-radius: 12px; margin-bottom: 0;
+  }
+  .player-card {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 14px; border-radius: 12px; border: 1px solid;
+    cursor: pointer; transition: all 0.25s;
+    position: relative; min-width: 80px;
+  }
+  .player-card.team-m { border-color: rgba(201,168,76,0.3); background: rgba(201,168,76,0.08); }
+  .player-card.team-b { border-color: rgba(76,143,201,0.3); background: rgba(76,143,201,0.08); }
+  .player-card:hover:not(.eliminated):not(.disabled) { transform: translateY(-4px) scale(1.05); }
+  .player-card.team-m:hover:not(.eliminated):not(.disabled) { border-color: var(--gold); box-shadow: 0 8px 25px rgba(201,168,76,0.3); }
+  .player-card.team-b:hover:not(.eliminated):not(.disabled) { border-color: #4c8fc9; box-shadow: 0 8px 25px rgba(76,143,201,0.3); }
+  .player-card.eliminated   { opacity: 0.2; cursor: not-allowed; transform: none !important; filter: grayscale(1); }
+  .player-card.disabled     { cursor: not-allowed; opacity: 0.5; }
+  .player-card.selected-card {
+    outline: 2px solid var(--gold);
+    box-shadow: 0 0 20px var(--glow);
+  }
+  .p-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+  .team-m .p-avatar { background: rgba(201,168,76,0.3); color: var(--gold-light); }
+  .team-b .p-avatar { background: rgba(76,143,201,0.3); color: #7ab8f0; }
+  .p-name { font-size: 12px; text-align: center; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .p-you  { font-size: 10px; color: rgba(245,230,200,0.4); }
+
+  .action-panel  { margin-bottom: 16px; }
+  .action-title  {
+    font-family: 'Amiri', serif; font-size: 18px;
+    color: var(--gold-light); text-align: center; margin-bottom: 12px;
+  }
+  .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+  /* ===== CHAT ===== */
+  .chat-section { margin-top: 16px; }
+  .chat-toggle {
+    width: 100%; padding: 10px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px; color: var(--cream);
+    font-family: 'Tajawal', sans-serif; font-size: 13px;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.3s;
+  }
+  .chat-toggle:hover { background: rgba(255,255,255,0.07); }
+  .chat-box {
+    display: none;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--glass-border);
+    border-top: none; border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+  .chat-box.open  { display: block; animation: fadeIn 0.2s ease; }
+  .chat-messages  {
+    height: 150px; overflow-y: auto;
+    padding: 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 2px; }
+  .chat-msg { font-size: 13px; padding: 6px 10px; border-radius: 8px; max-width: 80%; }
+  .chat-msg.mine  { background: rgba(201,168,76,0.15); align-self: flex-end; }
+  .chat-msg.other { background: rgba(255,255,255,0.05); align-self: flex-start; }
+  .chat-msg .sender { font-size: 11px; opacity: 0.5; margin-bottom: 2px; }
+  .chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--glass-border); }
+  .chat-input input {
+    flex: 1; padding: 8px 12px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px; color: var(--cream);
+    font-family: 'Tajawal', sans-serif; font-size: 13px;
+    outline: none;
+  }
+
+  /* ===== AI BADGE ===== */
+  .ai-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 50px;
+    background: rgba(76,201,143,0.1);
+    border: 1px solid rgba(76,201,143,0.3);
+    color: #4cc98f; font-size: 12px; font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .ai-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #4cc98f;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.2 } }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+  .modal {
+    background: linear-gradient(135deg, var(--wood), var(--deep));
+    border: 1px solid var(--gold);
+    border-radius: 20px; padding: 32px;
+    max-width: 400px; width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(201,168,76,0.3);
+    animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes popIn { from { transform:scale(0.7); opacity:0 } to { transform:scale(1); opacity:1 } }
+  .modal-icon  { font-size: 56px; margin-bottom: 16px; }
+  .modal-title { font-family: 'Amiri', serif; font-size: 28px; color: var(--gold-light); margin-bottom: 8px; }
+  .modal-desc  { color: rgba(245,230,200,0.7); font-size: 15px; margin-bottom: 24px; line-height: 1.7; }
+  .modal-btns  { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* ===== TOAST ===== */
+  .toast-container {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  }
+  .toast {
+    padding: 12px 24px; border-radius: 50px;
+    font-size: 14px; font-weight: 700;
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    white-space: nowrap;
+  }
+  .toast-gold { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--deep); }
+  .toast-blue { background: linear-gradient(135deg, #4c8fc9, #1a4a8a); color: #fff; }
+  .toast-red  { background: linear-gradient(135deg, #c94c4c, #8a1a1a); color: #fff; }
+  @keyframes toastIn  { from { opacity:0; transform:translateY(20px)  } to { opacity:1; transform:translateY(0)    } }
+  @keyframes toastOut { to   { opacity:0; transform:translateY(-20px) } }
+
+  /* ===== WINNER SCREEN ===== */
+  .winner-display { text-align: center; padding: 30px 20px; }
+  .winner-trophy  { font-size: 80px; animation: trophyPop 0.6s cubic-bezier(0.175,0.885,0.32,1.275); }
+  @keyframes trophyPop { from { transform:scale(0) rotate(-10deg) } to { transform:scale(1) rotate(0) } }
+  .winner-title { font-family: 'Amiri', serif; font-size: 32px; color: var(--gold-light); margin: 12px 0 6px; }
+  .winner-sub   { color: rgba(245,230,200,0.6); font-size: 15px; margin-bottom: 24px; }
+  .confetti-bar { display: flex; justify-content: center; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .confetti-bar span { font-size: 20px; animation: confettiAnim 0.5s ease both; }
+  .confetti-bar span:nth-child(1) { animation-delay: 0.1s }
+  .confetti-bar span:nth-child(2) { animation-delay: 0.2s }
+  .confetti-bar span:nth-child(3) { animation-delay: 0.3s }
+  .confetti-bar span:nth-child(4) { animation-delay: 0.4s }
+  .confetti-bar span:nth-child(5) { animation-delay: 0.5s }
+  @keyframes confettiAnim { from { transform:translateY(-20px); opacity:0 } to { transform:translateY(0); opacity:1 } }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center; padding: 24px 20px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    margin-top: 30px;
+  }
+  .footer p { font-size: 12px; color: rgba(245,230,200,0.3); margin-bottom: 6px; }
+  .footer a {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--gold); text-decoration: none;
+    font-size: 13px; font-weight: 700; transition: all 0.3s;
+  }
+  .footer a:hover { color: var(--gold-light); text-shadow: 0 0 15px var(--glow); }
+  .dev-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 50px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.2);
+    margin-top: 8px;
+  }
+
+  /* ===== CHAT TABS ===== */
+  .chat-tabs {
+    display: flex; border-bottom: 1px solid var(--glass-border);
+  }
+  .chat-tab {
+    flex: 1; padding: 9px 6px;
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: rgba(245,230,200,0.5); font-family: 'Tajawal', sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all 0.25s; text-align: center;
+  }
+  .chat-tab.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+  .chat-tab-panel  { display: none; }
+  .chat-tab-panel.active { display: flex; flex-direction: column; }
+
+  /* badge عدد الرسائل غير المقروءة */
+  .unread-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #c94c4c; color: #fff;
+    width: 16px; height: 16px; border-radius: 50%;
+    font-size: 10px; font-weight: 900;
+    margin-right: 4px; vertical-align: middle;
+    animation: badgePop 0.3s ease;
+  }
+  @keyframes badgePop { from { transform:scale(0) } to { transform:scale(1) } }
+
+  /* ملصقات الرسائل العامة */
+  .chat-msg .team-tag {
+    font-size: 10px; font-weight: 700; padding: 1px 6px;
+    border-radius: 4px; margin-left: 6px; vertical-align: middle;
+  }
+  .team-tag-1 { background: rgba(201,168,76,0.25); color: var(--gold-light); }
+  .team-tag-2 { background: rgba(76,143,201,0.25); color: #7ab8f0; }
+
+  /* ===== VOICE CHAT ===== */
+  .voice-panel {
+    padding: 12px 14px;
+    border-top: 1px solid var(--glass-border);
+    background: rgba(0,0,0,0.2);
+  }
+  .voice-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .voice-title { font-size: 13px; font-weight: 700; color: var(--gold-light); }
+  .voice-status {
+    font-size: 11px; color: rgba(245,230,200,0.4);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .voice-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: background 0.3s;
+  }
+  .voice-dot.active   { background: #4cc98f; box-shadow: 0 0 8px #4cc98f; animation: blink 1.5s infinite; }
+  .voice-dot.speaking { background: var(--gold); box-shadow: 0 0 12px var(--glow); animation: speakPulse 0.6s ease-in-out infinite; }
+  @keyframes speakPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+
+  .voice-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .voice-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 16px; border-radius: 50px; border: none;
+    font-family: 'Tajawal', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.25s;
+  }
+  .voice-btn-join {
+    background: linear-gradient(135deg, #4cc98f, #2a8a5a);
+    color: #fff; box-shadow: 0 4px 15px rgba(76,201,143,0.3);
+  }
+  .voice-btn-join:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(76,201,143,0.5); }
+  .voice-btn-leave {
+    background: linear-gradient(135deg, #c94c4c, #8a1a1a);
+    color: #fff;
+  }
+  .voice-btn-mic {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--glass-border);
+    color: var(--cream); padding: 8px 12px;
+  }
+  .voice-btn-mic.muted { background: rgba(201,76,76,0.2); border-color: rgba(201,76,76,0.4); color: #f0a0a0; }
+  .voice-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* بطاقات المتحدثين */
+  .speakers-list {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+  }
+  .speaker-card {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    font-size: 12px; transition: all 0.3s;
+  }
+  .speaker-card.speaking {
+    border-color: #4cc98f;
+    background: rgba(76,201,143,0.1);
+    box-shadow: 0 0 10px rgba(76,201,143,0.2);
+  }
+  .speaker-card.muted { opacity: 0.5; }
+  .speaker-av {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(201,168,76,0.25); color: var(--gold-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .speaker-mic { font-size: 12px; }
+
+  /* ===== HELP FAB ===== */
+  .help-fab {
+    position: fixed; bottom: 20px; left: 20px;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid var(--glass-border);
+    color: var(--gold); font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s; z-index: 50;
+  }
+  .help-fab:hover { background: rgba(201,168,76,0.3); }
+
+  /* ===== RULES ===== */
+  .rules-list { list-style: none; }
+  .rules-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 0; border-bottom: 1px solid rgba(201,168,76,0.1);
+    font-size: 14px; line-height: 1.6; color: rgba(245,230,200,0.8);
+  }
+  .rules-list li:last-child { border: none; }
+  .rule-num {
+    min-width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(201,168,76,0.2); color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; margin-top: 1px;
+  }
+
+  /* ===== DIVIDER ===== */
+  .or-divider {
+    display: flex; align-items: center; gap: 10px;
+    margin: 14px 0; color: rgba(245,230,200,0.3); font-size: 12px;
+  }
+  .or-divider::before, .or-divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: rgba(201,168,76,0.15);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ========== HEADER ========== -->
+  <header class="header">
+    <div class="logo-ring">💍</div>
+    <h1>المحيبس</h1>
+    <p>اللعبة التراثية العراقية</p>
+  </header>
+
+  <!-- ========== LOGIN SCREEN ========== -->
+  <div id="loginScreen" class="screen active">
+    <div class="glass login-card">
+      <h2>أهلاً وسهلاً</h2>
+      <p>أدخل اسمك واختر طريقة اللعب</p>
+
+      <div class="input-group">
+        <input type="text" id="playerNameInput" placeholder="اسمك هنا..." maxlength="20" />
+      </div>
+
+      <div class="mode-select">
+        <button class="mode-btn active" id="modeMulti" onclick="selectMode('multi')">
+          👥 متعدد اللاعبين
+        </button>
+        <button class="mode-btn" id="modeAI" onclick="selectMode('ai')">
+          🤖 ضد الكمبيوتر
+        </button>
+      </div>
+
+      <button class="btn btn-gold btn-full" onclick="enterLobby()" style="margin-bottom:10px">
+        🎮 إنشاء غرفة جديدة
+      </button>
+
+      <div class="or-divider">أو انضم لغرفة موجودة</div>
+
+      <div class="room-join-section">
+        <div class="room-join-row">
+          <input type="text" id="roomCodeInput" placeholder="رمز الغرفة" maxlength="6"
+            style="text-transform:uppercase"
+            oninput="this.value=this.value.toUpperCase()" />
+          <button class="btn btn-glass" onclick="joinRoom()">انضم</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <button class="btn btn-glass btn-full" onclick="showHelp()">📖 كيف تلعب؟</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== LOBBY SCREEN ========== -->
+  <div id="lobbyScreen" class="screen">
+    <div class="glass" style="margin-bottom:16px">
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h2 style="font-family:'Amiri',serif;font-size:20px;color:var(--gold-light)">🏟️ صالة الانتظار</h2>
+        <button class="btn btn-glass btn-sm" onclick="shareRoom()">📤 مشاركة الرمز</button>
+      </div>
+
+      <div class="room-code-badge">
+        🔑 رمز الغرفة: <span id="roomCodeDisplay">——</span>
+      </div>
+
+      <div class="teams-grid">
+
+        <!-- فريق المحيبس -->
+        <div class="team-panel team-muhaibes">
+          <div class="team-header">
+            <span class="team-icon">💍</span>
+            <span class="team-name">فريق المحيبس</span>
+            <span class="team-count" id="team1Count">0/∞</span>
+          </div>
+          <ul class="players-list" id="team1List"></ul>
+          <button class="btn btn-team1 btn-sm btn-full" onclick="joinTeam(1)" style="margin-top:10px">
+            ➕ انضم للفريق
+          </button>
+        </div>
+
+        <!-- فريق البات -->
+        <div class="team-panel team-bat">
+          <div class="team-header">
+            <span class="team-icon">🤲</span>
+            <span class="team-name">فريق البات</span>
+            <span class="team-count" id="team2Count">0/∞</span>
+          </div>
+          <ul class="players-list" id="team2List"></ul>
+          <button class="btn btn-team2 btn-sm btn-full" onclick="joinTeam(2)" style="margin-top:10px">
+            ➕ انضم للفريق
+          </button>
+        </div>
+
+      </div>
+
+      <div class="lobby-status">
+        <div id="lobbyStatusText" style="font-size:14px;color:rgba(245,230,200,0.7)">
+          في انتظار اللاعبين...
+        </div>
+        <div class="status-bar" id="statusBar"></div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="lobbyProgress" style="width:0%"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-gold btn-full" id="startGameBtn" onclick="startGame()" disabled>
+        🎯 بدء المباراة
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ========== GAME SCREEN ========== -->
+  <div id="gameScreen" class="screen">
+
+    <!-- Scoreboard -->
+    <div class="scoreboard">
+      <div class="score-team score-muhaibes" id="scoreTeam1">
+        <div class="score-name">💍 المحيبس</div>
+        <div class="score-points" id="score1">0</div>
+        <div class="score-sub">نقطة</div>
+        <div class="score-pips" id="pips1"></div>
+      </div>
+      <div class="score-divider"><span>VS</span></div>
+      <div class="score-team score-bat" id="scoreTeam2">
+        <div class="score-name">🤲 البات</div>
+        <div class="score-points" id="score2">0</div>
+        <div class="score-sub">نقطة</div>
+        <div class="score-pips" id="pips2"></div>
+      </div>
+    </div>
+
+    <!-- معلومات الجولة -->
+    <div class="round-info">
+      الجولة: <strong id="roundNum">1</strong> &nbsp;|&nbsp;
+      دور الفريق: <strong id="currentTurnTeam">—</strong> &nbsp;|&nbsp;
+      المخبّئ: <strong id="hidingTeam">—</strong>
+    </div>
+
+    <!-- ساحة الفريق المخبّئ -->
+    <div class="glass" style="margin-bottom:16px">
+      <div class="field-label">🔍 الفريق المخبّئ — اختر لاعباً للكشف عنه</div>
+      <div class="players-field" id="hidingPlayersField"></div>
+    </div>
+
+    <!-- لوحة الإجراء -->
+    <div class="glass action-panel">
+      <div id="aiIndicator" style="text-align:center;display:none">
+        <div class="ai-badge"><div class="ai-dot"></div> الذكاء الاصطناعي يفكر...</div>
+      </div>
+      <div class="action-title" id="actionTitle">اختر لاعباً من الخصم</div>
+      <div class="action-buttons">
+        <button class="btn btn-glass" id="btnNotHere" onclick="guessNotHere()" disabled>
+          ❌ المحبس مو هنا
+        </button>
+        <button class="btn btn-gold" id="btnHere" onclick="guessHere()" disabled>
+          💍 المحبس هنا!
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== منطقة الدردشة والصوت ===== -->
+    <div class="glass chat-section" style="padding:0;overflow:hidden">
+
+      <!-- زر فتح/إغلاق -->
+      <button class="chat-toggle" onclick="toggleChat()" style="border-radius:0;border-bottom:1px solid var(--glass-border)">
+        <span>💬 الدردشة والتواصل</span>
+        <span id="chatArrow">▼</span>
+      </button>
+
+      <div class="chat-box" id="chatBox">
+
+        <!-- تبويبات الدردشة -->
+        <div class="chat-tabs">
+          <button class="chat-tab active" id="tabGeneral" onclick="switchChatTab('general')">
+            🌐 عامة
+            <span class="unread-badge" id="unreadGeneral" style="display:none">0</span>
+          </button>
+          <button class="chat-tab" id="tabTeam" onclick="switchChatTab('team')">
+            🔒 فريقي
+            <span class="unread-badge" id="unreadTeam" style="display:none">0</span>
+          </button>
+        </div>
+
+        <!-- دردشة عامة -->
+        <div class="chat-tab-panel active" id="panelGeneral">
+          <div class="chat-messages" id="chatMessagesGeneral"></div>
+          <div class="chat-input">
+            <input type="text" id="chatInputGeneral" placeholder="اكتب للجميع..." maxlength="100"
+              onkeydown="if(event.key==='Enter') sendChat('general')" />
+            <button class="btn btn-gold btn-sm" onclick="sendChat('general')">إرسال</button>
+          </div>
+        </div>
+
+        <!-- دردشة الفريق السرية -->
+        <div class="chat-tab-panel" id="panelTeam">
+          <div class="chat-messages" id="chatMessagesTeam"></div>
+          <div class="chat-input">
+            <input type="text" id="chatInputTeam" placeholder="اكتب لفريقك فقط..." maxlength="100"
+              onkeydown="if(event.key==='Enter') sendChat('team')" />
+            <button class="btn btn-gold btn-sm" onclick="sendChat('team')">إرسال</button>
+          </div>
+        </div>
+
+        <!-- ===== لوحة التحدث الصوتي ===== -->
+        <div class="voice-panel">
+          <div class="voice-header">
+            <span class="voice-title">🎙️ تحدث صوتي</span>
+            <span class="voice-status">
+              <span class="voice-dot" id="voiceDot"></span>
+              <span id="voiceStatusText">غير متصل</span>
+            </span>
+          </div>
+
+          <div class="voice-controls">
+            <button class="voice-btn voice-btn-join" id="btnJoinVoice" onclick="joinVoice()">
+              📞 انضم للغرفة الصوتية
+            </button>
+            <button class="voice-btn voice-btn-leave" id="btnLeaveVoice" onclick="leaveVoice()" style="display:none">
+              📴 مغادرة
+            </button>
+            <button class="voice-btn voice-btn-mic" id="btnMuteMic" onclick="toggleMic()" style="display:none">
+              🎤 كتم
+            </button>
+          </div>
+
+          <!-- قائمة المتحدثين النشطين -->
+          <div class="speakers-list" id="speakersList"></div>
+
+          <!-- عناصر الصوت المخفية -->
+          <div id="remoteAudios" style="display:none"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========== WINNER SCREEN ========== -->
+  <div id="winnerScreen" class="screen">
+    <div class="glass winner-display">
+      <div class="confetti-bar">
+        <span>🎉</span><span>🏆</span><span>⭐</span><span>🏆</span><span>🎉</span>
+      </div>
+      <div class="winner-trophy">🥇</div>
+      <div class="winner-title" id="winnerTitle">فريق المحيبس يفوز!</div>
+      <div class="winner-sub" id="winnerSub">حصل على 5 نقاط</div>
+
+      <div style="display:flex;gap:16px;justify-content:center;margin:20px 0;flex-wrap:wrap">
+        <div class="score-team score-muhaibes" style="flex:1;min-width:120px">
+          <div class="score-name">💍 المحيبس</div>
+          <div class="score-points" id="finalScore1">0</div>
+          <div class="score-sub">صينية</div>
+        </div>
+        <div class="score-team score-bat" style="flex:1;min-width:120px">
+          <div class="score-name">🤲 البات</div>
+          <div class="score-points" id="finalScore2">0</div>
+          <div class="score-sub">صينية</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="newRound()">🔄 جولة جديدة</button>
+        <button class="btn btn-glass" onclick="backToLobby()">🏠 العودة للصالة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <p>لعبة المحيبس التراثية العراقية</p>
+    <div class="dev-badge">
+      <span>👨‍💻</span>
+      <span>تطوير: <strong style="color:var(--gold-light)">راغب علي</strong></span>
+      <a href="https://t.me/xd_8z" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>
+        @xd_8z
+      </a>
+    </div>
+  </footer>
+
+</div><!-- end .app -->
+
+<!-- ========== MODALS ========== -->
+
+<!-- نتيجة الحركة -->
+<div class="modal-overlay" id="resultModal">
+  <div class="modal">
+    <div class="modal-icon"  id="resultIcon">⭐</div>
+    <div class="modal-title" id="resultTitle">نتيجة</div>
+    <div class="modal-desc"  id="resultDesc">...</div>
+    <div class="modal-btns">
+      <button class="btn btn-gold" onclick="closeModal('resultModal'); continueGame()">
+        ▶️ متابعة
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- قواعد اللعبة -->
+<div class="modal-overlay" id="helpModal">
+  <div class="modal" style="max-width:480px;text-align:right;max-height:80vh;overflow-y:auto">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <span style="font-size:28px">📖</span>
+      <h2 style="font-family:'Amiri',serif;font-size:22px;color:var(--gold-light)">كيف تلعب المحيبس؟</h2>
+    </div>
+    <ul class="rules-list">
+      <li>
+        <div class="rule-num">1</div>
+        <div>يتم توزيع اللاعبين على فريقين: <strong>فريق المحيبس</strong> وفريق البات. يحتاج كل فريق 4 لاعبين على الأقل.</div>
+      </li>
+      <li>
+        <div class="rule-num">2</div>
+        <div>يختار أحد لاعبي فريق المحيبس خاتماً (المحبس) ويخبئه في يده أو يعطيه لزميل سراً.</div>
+      </li>
+      <li>
+        <div class="rule-num">3</div>
+        <div>فريق البات يحاول كشف من يحمل المحبس عبر الاختيار والملاحظة.</div>
+      </li>
+      <li>
+        <div class="rule-num">4</div>
+        <div><strong>❌ المحبس مو هنا:</strong> إذا اخترت لاعباً ولا يحمل المحبس، يُستبعد من الجولة. وإذا كان يحمله خسر فريقك نقطة!</div>
+      </li>
+      <li>
+        <div class="rule-num">5</div>
+        <div><strong>💍 المحبس هنا:</strong> محاولة مباشرة — إذا نجحت تأخذ نقطة، وإذا فشلت تذهب النقطة للخصم.</div>
+      </li>
+      <li>
+        <div class="rule-num">6</div>
+        <div>أول فريق يصل إلى <strong>5 نقاط</strong> يفوز بالصينية وتبدأ جولة جديدة.</div>
+      </li>
+      <li>
+        <div class="rule-num">7</div>
+        <div>استخدم دردشة الفريق السرية لوضع الخطط دون علم الخصم! 🤫</div>
+      </li>
+    </ul>
+    <button class="btn btn-gold btn-full" onclick="closeModal('helpModal')" style="margin-top:16px">
+      فهمت! 👍
+    </button>
+  </div>
+</div>
+
+<!-- ========== TOAST CONTAINER ========== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ========== HELP FAB ========== -->
+<button class="help-fab" onclick="showHelp()">❓</button>
+
+<!-- ========== JAVASCRIPT (module) ========== -->
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
